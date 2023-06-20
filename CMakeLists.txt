@@ -8,4 +8,6 @@ target_include_directories(${ZEPHYR_CURRENT_LIBRARY} PUBLIC include)
 zephyr_library_compile_options(
     -Wno-discarded-qualifiers
     -Wno-return-type
+    -Wno-format
+    -Wno-format-security
 )

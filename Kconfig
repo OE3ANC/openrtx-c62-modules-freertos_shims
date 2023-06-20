@@ -1,0 +1,3 @@
+config VENUS_CLOG_LEVEL
+	int "CLOG Level"
+	default 2
