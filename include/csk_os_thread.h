@@ -100,6 +100,8 @@ void vTaskDelay( TickType_t xTicksToDelay );
  */
 void vTaskDelete( TaskHandle_t xTaskToDelete );
 
+void vTaskPrioritySet( TaskHandle_t xTask, UBaseType_t uxNewPriority );
+
 #ifdef __cplusplus
 }
 #endif
