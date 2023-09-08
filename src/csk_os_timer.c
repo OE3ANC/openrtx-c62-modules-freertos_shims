@@ -1,4 +1,4 @@
-#include <zephyr.h>
+#include <zephyr/kernel.h>
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -6,7 +6,7 @@
 #include "csk_os_timer.h"
 
 static struct k_work_q xr_ostimer_workq;
-K_THREAD_STACK_DEFINE(xr_ostimer_workq_stack_area, 2048);
+K_THREAD_STACK_DEFINE(csk6_xr_ostimer_workq_stack_area, 2048);
 
 typedef void (*csk_os_timer_handler_t)(void *arg);
 
@@ -31,7 +31,7 @@ typedef struct {
 	void *argument;			 /* Argument of timer expire callback function */
 } z_timer_t;
 
-void timer_entry(struct k_timer *timer)
+void csk6_timer_entry(struct k_timer *timer)
 {
 	z_timer_t *timer_handle = k_timer_user_data_get(timer);
 	k_work_submit_to_queue(&xr_ostimer_workq, &timer_handle->work);
@@ -66,13 +66,13 @@ TimerHandle_t xTimerCreate(	const char * const pcTimerName,			/*lint !e971 Unqua
     ARG_UNUSED(pcTimerName);
 	static bool is_init = false;
 	if (!is_init) {
-		k_work_queue_start(&xr_ostimer_workq, xr_ostimer_workq_stack_area,
-				   K_THREAD_STACK_SIZEOF(xr_ostimer_workq_stack_area), 2, NULL);
+		k_work_queue_start(&xr_ostimer_workq, csk6_xr_ostimer_workq_stack_area,
+				   K_THREAD_STACK_SIZEOF(csk6_xr_ostimer_workq_stack_area), 2, NULL);
 		k_thread_name_set(&xr_ostimer_workq.thread, "xr_ostimer_workq");
 		is_init = true;
 	}
 
-	z_timer_t *z_timer = csk_os_malloc(sizeof(z_timer_t));
+	z_timer_t *z_timer = csk6_os_malloc(sizeof(z_timer_t));
 	if (z_timer == NULL) {
 		return NULL;
 	}
@@ -93,7 +93,7 @@ TimerHandle_t xTimerCreate(	const char * const pcTimerName,			/*lint !e971 Unqua
 		z_timer->period = wait;
 	}
 
-	k_timer_init(&z_timer->timer, &timer_entry, NULL);
+	k_timer_init(&z_timer->timer, &csk6_timer_entry, NULL);
 	k_timer_user_data_set(&z_timer->timer, z_timer);
 	k_work_init(&z_timer->work, timer_work_handler);
 
@@ -115,7 +115,7 @@ BaseType_t xTimerDelete( TimerHandle_t xTimer, TickType_t xTicksToWait )
 	k_timer_stop(&z_timer->timer);
 	k_work_cancel(&z_timer->work);
 	k_work_cancel_sync(&z_timer->work, &z_timer->work_sync);
-	csk_os_free(z_timer);
+	csk6_os_free(z_timer);
 	return pdPASS;
 }
 

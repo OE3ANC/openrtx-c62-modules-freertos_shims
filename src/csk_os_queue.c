@@ -1,4 +1,4 @@
-#include <zephyr.h>
+#include <zephyr/kernel.h>
 
 #include "csk_os_memory.h"
 #include "csk_os_queue.h"
@@ -10,13 +10,13 @@ typedef struct {
 
 QueueHandle_t xQueueCreate( const UBaseType_t uxQueueLength, const UBaseType_t uxItemSize)
 {
-	z_msgq_t *z_queue = csk_os_malloc(sizeof(z_msgq_t));
+	z_msgq_t *z_queue = csk6_os_malloc(sizeof(z_msgq_t));
 	if (z_queue == NULL) {
 		return NULL;
 	}
 
-	z_queue->msgq = csk_os_malloc(sizeof(struct k_msgq));
-	z_queue->msgq_buffer = csk_os_calloc(uxQueueLength, uxItemSize);
+	z_queue->msgq = csk6_os_malloc(sizeof(struct k_msgq));
+	z_queue->msgq_buffer = csk6_os_calloc(uxQueueLength, uxItemSize);
 	if (z_queue->msgq == NULL || (z_queue->msgq_buffer == NULL)) {
 		goto __cleanup;
 	}
@@ -25,14 +25,14 @@ QueueHandle_t xQueueCreate( const UBaseType_t uxQueueLength, const UBaseType_t u
 
 __cleanup:
 	if (z_queue->msgq) {
-		csk_os_free(z_queue->msgq);
+		csk6_os_free(z_queue->msgq);
 		z_queue->msgq = NULL;
 	}
 	if (z_queue->msgq_buffer) {
-		csk_os_free(z_queue->msgq_buffer);
+		csk6_os_free(z_queue->msgq_buffer);
 		z_queue->msgq_buffer = NULL;
 	}
-    csk_os_free(z_queue);
+    csk6_os_free(z_queue);
     z_queue = NULL;
 	return NULL;
 }
@@ -41,11 +41,11 @@ void vQueueDelete( QueueHandle_t xQueue )
 {
 	z_msgq_t *z_queue = xQueue;
 	k_msgq_cleanup(z_queue->msgq);
-	csk_os_free(z_queue->msgq);
+	csk6_os_free(z_queue->msgq);
 	z_queue->msgq = NULL;
-	csk_os_free(z_queue->msgq_buffer);
+	csk6_os_free(z_queue->msgq_buffer);
 	z_queue->msgq_buffer = NULL;
-	csk_os_free(z_queue);
+	csk6_os_free(z_queue);
 }
 
 BaseType_t xQueueSend( QueueHandle_t xQueue, const void * const pvItemToQueue, TickType_t xTicksToWait)

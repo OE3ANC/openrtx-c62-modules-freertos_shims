@@ -1,6 +1,6 @@
-#include <zephyr.h>
+#include <zephyr/kernel.h>
 #include <stdlib.h>
-#include <device.h>
+#include <zephyr/device.h>
 
 #include "csk_os_memory.h"
 #include "csk_os_thread.h"
@@ -24,34 +24,34 @@ typedef struct thread_handle_delete_item {
 static sys_slist_t s_thread_delete_list;
 static struct k_work_delayable s_thread_delete_work;
 
-K_MUTEX_DEFINE(thread_delete_mutex);
+K_MUTEX_DEFINE(csk6_thread_delete_mutex);
 
 static int thread_delete_list_free(void)
 {
 	thread_handle_delete_item_t *entry, *next;
-	k_mutex_lock(&thread_delete_mutex, K_FOREVER);
+	k_mutex_lock(&csk6_thread_delete_mutex, K_FOREVER);
 	SYS_SLIST_FOR_EACH_CONTAINER_SAFE (&s_thread_delete_list, entry, next, node) {
 		z_thread_t *thread_handle = entry->delete_handle;
 		if (thread_handle->stack) {
-			csk_os_free(thread_handle->stack);
+			csk6_os_free(thread_handle->stack);
 			thread_handle->stack = NULL;
 		}
-		csk_os_free(thread_handle);
+		csk6_os_free(thread_handle);
 		thread_handle = NULL;
 		sys_slist_find_and_remove(&s_thread_delete_list, &entry->node);
-		csk_os_free(entry);
+		csk6_os_free(entry);
 		entry = NULL;
 	}
-	k_mutex_unlock(&thread_delete_mutex);
+	k_mutex_unlock(&csk6_thread_delete_mutex);
 	return 0;
 }
 
-void csk_os_thread_yield(void)
+void csk6_os_thread_yield(void)
 {
 	k_yield();
 }
 
-void csk_os_thread_sleep(uint32_t msec)
+void csk6_os_thread_sleep(uint32_t msec)
 {
 	k_msleep(msec);
 }
@@ -76,13 +76,13 @@ BaseType_t xTaskCreate(	TaskFunction_t pxTaskCode,
 							UBaseType_t uxPriority,
 							TaskHandle_t * const pxCreatedTask )
 {
-	z_thread_t *z_thread = csk_os_malloc(sizeof(z_thread_t));
+	z_thread_t *z_thread = csk6_os_malloc(sizeof(z_thread_t));
 	if (z_thread == NULL) {
 		return errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY;
 	}
 
 	int ret;
-	z_thread->stack = csk_os_malloc(Z_THREAD_STACK_SIZE_ADJUST(usStackDepth));
+	z_thread->stack = csk6_os_malloc(Z_THREAD_STACK_SIZE_ADJUST(usStackDepth));
 	if (z_thread->stack == NULL) {
 		ret = errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY;
 		goto __cleanup;
@@ -102,10 +102,10 @@ BaseType_t xTaskCreate(	TaskFunction_t pxTaskCode,
 
 __cleanup:
 	if (z_thread->stack) {
-		csk_os_free(z_thread->stack);
+		csk6_os_free(z_thread->stack);
 		z_thread->stack = NULL;
 	}
-    csk_os_free(z_thread);
+    csk6_os_free(z_thread);
 	return ret;
 }
 
@@ -118,7 +118,7 @@ TaskHandle_t xTaskCreateStatic( TaskFunction_t pvTaskCode,
 								StaticTask_t * const pxTaskBuffer )
 {
 	ARG_UNUSED(pxTaskBuffer);
-	z_thread_t *z_thread = csk_os_malloc(sizeof(z_thread_t));
+	z_thread_t *z_thread = csk6_os_malloc(sizeof(z_thread_t));
 	if (z_thread == NULL) {
 		return NULL;
 	}
@@ -173,9 +173,9 @@ void vTaskDelete( TaskHandle_t xTaskToDelete )
 		k_thread_join(&z_thread->thread, K_FOREVER);
 	}
 
-	csk_os_free(z_thread->stack);
+	csk6_os_free(z_thread->stack);
 	z_thread->stack = NULL;
-	csk_os_free(z_thread);
+	csk6_os_free(z_thread);
 }
 
 static void thread_delete_handler(struct k_work *work)

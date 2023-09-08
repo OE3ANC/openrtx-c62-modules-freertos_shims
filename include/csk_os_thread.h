@@ -2,7 +2,7 @@
 
 #include "os_common.h"
 
-#include <kernel.h>
+#include <zephyr/kernel.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,7 +32,7 @@ typedef portSTACK_TYPE										StackType_t;
  * @param[in] msec Milliseconds to sleep
  * @return None
  */
-void csk_os_thread_sleep(uint32_t msec);
+void csk6_os_thread_sleep(uint32_t msec);
 
 /**
  * @brief Yield to another thread of equal priority
@@ -42,7 +42,7 @@ void csk_os_thread_sleep(uint32_t msec);
  *
  * @return None
  */
-void csk_os_thread_yield(void);
+void csk6_os_thread_yield(void);
 
 /**
  * @brief Get the handle of the current running thread

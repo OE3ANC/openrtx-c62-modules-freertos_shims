@@ -1,4 +1,4 @@
-#include <zephyr.h>
+#include <zephyr/kernel.h>
 
 #include "csk_os_memory.h"
 #include "csk_os_semaphore.h"
@@ -7,14 +7,14 @@ typedef struct {
 	struct k_sem *sem;
 } z_sem_t;
 
-SemaphoreHandle_t csk_os_semaphore_create(uint32_t init_count, uint32_t max_count)
+SemaphoreHandle_t csk6_os_semaphore_create(uint32_t init_count, uint32_t max_count)
 {
-	z_sem_t *z_sem = csk_os_malloc(sizeof(z_sem_t));
+	z_sem_t *z_sem = csk6_os_malloc(sizeof(z_sem_t));
 	if (z_sem == NULL) {
 		return NULL;
 	}
 
-	z_sem->sem = csk_os_malloc(sizeof(struct k_sem));
+	z_sem->sem = csk6_os_malloc(sizeof(struct k_sem));
 	if (z_sem->sem == NULL) {
 		goto __cleanup;
 	}
@@ -27,10 +27,10 @@ SemaphoreHandle_t csk_os_semaphore_create(uint32_t init_count, uint32_t max_coun
 
 __cleanup:
 	if (z_sem->sem) {
-		csk_os_free(z_sem->sem);
+		csk6_os_free(z_sem->sem);
 		z_sem->sem = NULL;
 	}
-    csk_os_free(z_sem);
+    csk6_os_free(z_sem);
     z_sem = NULL;
 
 	return NULL;
@@ -38,27 +38,27 @@ __cleanup:
 
 SemaphoreHandle_t xSemaphoreCreateMutex( void )
 {
-    SemaphoreHandle_t sem = csk_os_semaphore_create(0, 1);
+    SemaphoreHandle_t sem = csk6_os_semaphore_create(0, 1);
     xSemaphoreGive(sem);
     return sem;
 }
 
 SemaphoreHandle_t xSemaphoreCreateBinary( void )
 {
-    return csk_os_semaphore_create(0, 1);
+    return csk6_os_semaphore_create(0, 1);
 }
 
 SemaphoreHandle_t xSemaphoreCreateCounting( UBaseType_t uxMaxCount, UBaseType_t uxInitialCount )
 {
-    return csk_os_semaphore_create(uxInitialCount, uxMaxCount);
+    return csk6_os_semaphore_create(uxInitialCount, uxMaxCount);
 }
 
 void vSemaphoreDelete( SemaphoreHandle_t xSemaphore )
 {
 	z_sem_t *z_sem = xSemaphore;
-	csk_os_free(z_sem->sem);
+	csk6_os_free(z_sem->sem);
 	z_sem->sem = NULL;
-	csk_os_free(z_sem);
+	csk6_os_free(z_sem);
 	z_sem = NULL;
 }
 

@@ -1,4 +1,4 @@
-#include <zephyr.h>
+#include <zephyr/kernel.h>
 
 #include "csk_os_memory.h"
 #include "csk_os_streambuffer.h"
@@ -12,11 +12,11 @@ typedef struct {
 StreamBufferHandle_t xStreamBufferCreate( size_t xBufferSizeBytes,
                                           size_t xTriggerLevelBytes )
 {
-    z_stream_buffer_t *z_stream_buffer = csk_os_malloc(sizeof(z_stream_buffer_t));
+    z_stream_buffer_t *z_stream_buffer = csk6_os_malloc(sizeof(z_stream_buffer_t));
     if (z_stream_buffer == NULL) {
         return NULL;
     }
-    z_stream_buffer->pipe_buffer = csk_os_malloc(xBufferSizeBytes);
+    z_stream_buffer->pipe_buffer = csk6_os_malloc(xBufferSizeBytes);
     if (z_stream_buffer->pipe_buffer == NULL) {
         return NULL;
     }
