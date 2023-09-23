@@ -50,6 +50,8 @@ SemaphoreHandle_t xSemaphoreCreateMutex( void );
 BaseType_t xSemaphoreGive( SemaphoreHandle_t xSemaphore );
 #define xSemaphoreGiveFromISR(xSemaphore, pxHigherPriorityTaskWoken)    xSemaphoreGive(xSemaphore)
 
+UBaseType_t uxSemaphoreGetCount( SemaphoreHandle_t xSemaphore );
+
 #ifdef __cplusplus
 }
 #endif

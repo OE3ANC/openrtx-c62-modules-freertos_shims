@@ -79,3 +79,9 @@ BaseType_t xSemaphoreGive( SemaphoreHandle_t xSemaphore )
 	k_sem_give(z_sem->sem);
 	return pdPASS;
 }
+
+UBaseType_t uxSemaphoreGetCount( SemaphoreHandle_t xSemaphore )
+{
+	z_sem_t *z_sem = xSemaphore;
+	return (UBaseType_t) k_sem_count_get(z_sem->sem);
+}
