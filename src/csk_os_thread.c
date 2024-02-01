@@ -178,6 +178,16 @@ void vTaskDelete( TaskHandle_t xTaskToDelete )
 	csk6_os_free(z_thread);
 }
 
+void vTaskPrioritySet( TaskHandle_t xTask, UBaseType_t uxNewPriority )
+{
+	z_thread_t *z_thread = xTask;
+	if (z_thread == NULL) {
+		z_thread = CONTAINER_OF(k_current_get(), z_thread_t, thread);
+	}
+	int z_priority = configMAX_PRIORITIES - uxNewPriority + THREAD_START_PRIO;
+	k_thread_priority_set(&z_thread->thread, z_priority);
+}
+
 static void thread_delete_handler(struct k_work *work)
 {
 	thread_delete_list_free();

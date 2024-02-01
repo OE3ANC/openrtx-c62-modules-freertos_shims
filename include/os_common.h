@@ -35,7 +35,7 @@ typedef uint32_t TickType_t;
 
 
 /* FreeRTOSConfig.h */
-#define configMAX_PRIORITIES							(32)
+#define configMAX_PRIORITIES							(14)
 
 
 #define pdMS_TO_TICKS( xTimeInMs ) ( ( TickType_t ) ( ( ( TickType_t ) ( xTimeInMs ) * ( TickType_t ) configTICK_RATE_HZ ) / ( TickType_t ) 1000 ) )

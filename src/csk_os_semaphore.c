@@ -76,6 +76,15 @@ BaseType_t xSemaphoreTake( SemaphoreHandle_t xSemaphore, TickType_t xTicksToWait
 BaseType_t xSemaphoreGive( SemaphoreHandle_t xSemaphore )
 {
 	z_sem_t *z_sem = xSemaphore;
+	if (z_sem->sem->count == z_sem->sem->limit) {
+		return pdFAIL;
+	}
 	k_sem_give(z_sem->sem);
 	return pdPASS;
+}
+
+UBaseType_t uxSemaphoreGetCount( SemaphoreHandle_t xSemaphore )
+{
+	z_sem_t *z_sem = xSemaphore;
+	return (UBaseType_t) k_sem_count_get(z_sem->sem);
 }
