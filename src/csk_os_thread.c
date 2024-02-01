@@ -181,6 +181,9 @@ void vTaskDelete( TaskHandle_t xTaskToDelete )
 void vTaskPrioritySet( TaskHandle_t xTask, UBaseType_t uxNewPriority )
 {
 	z_thread_t *z_thread = xTask;
+	if (z_thread == NULL) {
+		z_thread = CONTAINER_OF(k_current_get(), z_thread_t, thread);
+	}
 	int z_priority = configMAX_PRIORITIES - uxNewPriority + THREAD_START_PRIO;
 	k_thread_priority_set(&z_thread->thread, z_priority);
 }
