@@ -1,4 +1,4 @@
-#include <zephyr.h>
+#include <zephyr/kernel.h>
 
 #include "csk_os_memory.h"
 #include "csk_os_queue.h"

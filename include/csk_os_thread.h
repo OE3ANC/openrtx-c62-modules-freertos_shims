@@ -2,7 +2,7 @@
 
 #include "os_common.h"
 
-#include <kernel.h>
+#include <zephyr/kernel.h>
 
 #ifdef __cplusplus
 extern "C" {

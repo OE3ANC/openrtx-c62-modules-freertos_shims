@@ -1,5 +1,4 @@
 #include <string.h>
-#include <zephyr.h>
 #include <zephyr/kernel.h>
 
 void *csk_os_malloc(size_t size)
